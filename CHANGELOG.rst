@@ -15,6 +15,12 @@ Added
 ~~~~~
 
 - Grouped truncations (:class:`~tmlt.analytics.MaxGroupsPerID` and :class:`~tmlt.analytics.MaxRowsPerGroupPerID`) now allow groups defined by multiple columns.
+- Diagnostic messages are emitted via Python's built-in :mod:`logging` module
+  (for example on Session creation and during query compilation/evaluation).
+  Applications should configure logging handlers themselves. When an active
+  SparkSession has a noisy SparkContext log level (``ALL``/``DEBUG``/``INFO``),
+  Analytics emits a one-time warning suggesting ``setLogLevel("ERROR")``.
+  See the Spark deployment guide for details.
 
 Changed
 ~~~~~~~
