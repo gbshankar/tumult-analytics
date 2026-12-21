@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import ast
 import logging
-import warnings
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -50,18 +49,17 @@ def mock_spark(
 def test_warn_if_spark_logging_noisy_warns_once(
     mock_spark: MagicMock, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Noisy Spark levels trigger UserWarning and logger.warning once."""
+    """Noisy Spark levels trigger a single logger.warning."""
     with caplog.at_level(logging.WARNING, logger="tmlt.analytics._logging"):
-        with pytest.warns(UserWarning, match="setLogLevel"):
-            warn_if_spark_logging_noisy()
-        assert any("setLogLevel" in r.message for r in caplog.records)
-        assert any("docs.tmlt.dev" in r.message for r in caplog.records)
+        warn_if_spark_logging_noisy()
+        assert len(caplog.records) == 1
+        record = caplog.records[0]
+        assert record.levelno == logging.WARNING
+        assert "setLogLevel" in record.message
+        assert "docs.tmlt.dev" in record.message
 
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            warn_if_spark_logging_noisy()
-            assert caught == []
-        assert sum(1 for r in caplog.records if "setLogLevel" in r.message) == 1
+        warn_if_spark_logging_noisy()
+        assert len(caplog.records) == 1
 
 
 @pytest.mark.parametrize(
@@ -74,10 +72,7 @@ def test_warn_if_spark_logging_noisy_quiet_levels(
 ) -> None:
     """Non-noisy Spark log levels do not warn."""
     with caplog.at_level(logging.WARNING, logger="tmlt.analytics._logging"):
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            warn_if_spark_logging_noisy()
-            assert caught == []
+        warn_if_spark_logging_noisy()
         assert caplog.records == []
 
 
@@ -89,10 +84,7 @@ def test_warn_if_spark_logging_noisy_noop_without_session(
         "tmlt.analytics._logging.SparkSession.getActiveSession", lambda: None
     )
     with caplog.at_level(logging.WARNING, logger="tmlt.analytics._logging"):
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            warn_if_spark_logging_noisy()
-            assert caught == []
+        warn_if_spark_logging_noisy()
         assert caplog.records == []
 
 
@@ -107,10 +99,7 @@ def test_warn_if_spark_logging_noisy_swallows_get_log_level_errors(
         "tmlt.analytics._logging.SparkSession.getActiveSession", lambda: spark
     )
     with caplog.at_level(logging.WARNING, logger="tmlt.analytics._logging"):
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            warn_if_spark_logging_noisy()
-            assert caught == []
+        warn_if_spark_logging_noisy()
         assert caplog.records == []
 
 

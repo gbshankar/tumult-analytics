@@ -45,7 +45,7 @@ import logging
 logger = logging.getLogger(__name__)
 ```
 
-Never log row data, PII, or full query ASTs (volume plus keys/filters/bounds in shared logs). Prefer query class names and mechanism names; budget *values* are OK at DEBUG, Session INFO stays budget *type*. Coarseness is operator hygiene, not a privacy control — logs are not covered outputs (see the [privacy promise](./doc/topic-guides/privacy-promise.rst), Subtlety 1). Adding logging coverage is a work-in-progress; these guidelines apply to new statements.
+Logs are not covered by the [privacy promise](./doc/topic-guides/privacy-promise.rst), but nonetheless, avoid logging raw data nor private values (such as the number of group-by keys or filtered rows). Public values (such as mechanism names, budget values, etc.) can be logged. Adding logging coverage is a work-in-progress; these guidelines apply to new statements.
 
 Consider logging when the library picks a non-user-specified default, at major milestones (Session creation, evaluate), or around expensive work (compile / Spark plan execution).
 
@@ -53,14 +53,14 @@ Consider logging when the library picks a non-user-specified default, at major m
 |-------|---------|
 | **DEBUG** | High-volume diagnostic detail (query compile/evaluate steps, noise mechanism summary). |
 | **INFO** | Rare, high-signal lifecycle events (e.g. Session created; log budget *type* only). |
-| **WARNING** | Recoverable or suboptimal situations that still continue (e.g. noisy Spark log level). Library WARNING is silent by default: a `NullHandler` on `tmlt.analytics` blocks stdlib lastResort. |
+| **WARNING** | Recoverable or suboptimal situations that still continue (e.g. noisy Spark log level). |
 | **ERROR** / **CRITICAL** | Do not use at library call sites. Raise an exception (see Exceptions). |
 
-Only `print` for explicit interactive UX (`Session.describe`, `check_installation`). Use `warnings.warn` for advisories that must be visible without configuring logging (e.g. deprecations). The Spark noisy-check dual-emits `warnings.warn` and `logger.warning` because NullHandler blocks lastResort — scoped to that setup advisory only. Do not mass-migrate existing `warnings.warn` call sites.
+Only `print` for explicit interactive UX (`Session.describe`, `check_installation`).
 
 ### Exceptions
 
-Failures should not log; raise. Wrap with `raise ... from e` when translating errors. Prefer [standard Python exceptions](https://docs.python.org/3/library/exceptions.html#concrete-exceptions) when appropriate; for states that should never happen, raise `AnalyticsInternalError`. A unit test bans `logger.error` / `logger.exception` under `src/tmlt/analytics`.
+Failures should not log; raise an exception instead. Wrap with `raise ... from e` when translating errors. Prefer [standard Python exceptions](https://docs.python.org/3/library/exceptions.html#concrete-exceptions) when appropriate; for states that should never happen, raise `AnalyticsInternalError`. A unit test bans `logger.error` / `logger.exception` under `src/tmlt/analytics`.
 
 ### Testing
 

@@ -28,9 +28,10 @@ then before running Tumult Analytics code, you should create that Spark session:
 
 As long as this session is active, Tumult Analytics will use it.
 
+.. _spark-logging:
+
 Logging and quieting Spark
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
-.. _spark-logging:
 
 Tumult Analytics emits diagnostic messages via Python's built-in :mod:`logging`
 module (for example when a :class:`~tmlt.analytics.Session` is created). The
@@ -56,8 +57,8 @@ prefer:
     spark.sparkContext.setLogLevel("ERROR")
 
 When Analytics detects a noisy SparkContext log level (``ALL``, ``DEBUG``, or
-``INFO``), it emits a one-time :class:`UserWarning` and a matching
-:mod:`logging` warning. py4j can also be chatty independently of
+``INFO``), it logs a one-time warning via :mod:`logging`. py4j can also be
+chatty independently of
 ``setLogLevel``; you can quiet it with:
 
 .. code-block::

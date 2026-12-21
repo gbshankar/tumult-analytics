@@ -9,7 +9,6 @@ Exceptions).
 from __future__ import annotations
 
 import logging
-import warnings
 
 from pyspark.sql import SparkSession
 
@@ -25,9 +24,9 @@ _SPARK_DOCS_URL = (
 _SPARK_NOISE_MESSAGE = (
     "The active SparkSession has SparkContext log level {level!r}. "
     "Spark's own logging is separate from Python's logging module, so "
-    "Analytics log levels will not quiet Spark output. Consider calling "
-    "spark.sparkContext.setLogLevel('ERROR') after creating the session. "
-    "py4j and log4j can also produce noise independently; see the Spark "
+    "setting Tumult Analytics log levels will not quiet Spark logs. Consider calling "
+    "spark.sparkContext.setLogLevel('ERROR') after creating the SparkSession. "
+    "py4j can also produce logs independently; see the Spark "
     f"deployment guide for details: {_SPARK_DOCS_URL}"
 )
 
@@ -43,11 +42,6 @@ def warn_if_spark_logging_noisy() -> None:
 
     Uses :meth:`SparkSession.getActiveSession` only. Never calls
     ``getOrCreate()``.
-
-    Emits a :class:`UserWarning` (visible without logging config) and a
-    matching ``logger.warning`` (for configured log pipelines). Dual-emit is
-    scoped to this setup advisory: a ``NullHandler`` on ``tmlt.analytics``
-    means lastResort does not print library WARNING to stderr.
     """
     global _spark_noise_warned  # noqa: PLW0603
     if _spark_noise_warned:
@@ -74,7 +68,5 @@ def warn_if_spark_logging_noisy() -> None:
     if level_name not in _NOISY_SPARK_LOG_LEVELS:
         return
 
-    message = _SPARK_NOISE_MESSAGE.format(level=level_name)
-    warnings.warn(message, UserWarning, stacklevel=2)
-    logger.warning(message)
+    logger.warning(_SPARK_NOISE_MESSAGE.format(level=level_name))
     _spark_noise_warned = True
